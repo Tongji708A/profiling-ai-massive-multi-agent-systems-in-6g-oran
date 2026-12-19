@@ -36,3 +36,5 @@ Logs/
 # local only
 *.log.bak
 
+# Local result directories from the public reproduction examples
+/generated/

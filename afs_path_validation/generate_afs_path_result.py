@@ -8,6 +8,7 @@ or measured traffic.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -24,17 +25,23 @@ import numpy as np
 
 
 SCRIPT_PATH = Path(__file__).resolve()
-OUTPUT_DIR = SCRIPT_PATH.parent
-PROJECT_ROOT = SCRIPT_PATH.parents[2]
-FIGURE_DIR = PROJECT_ROOT / "paper" / "figures"
-DESIGN_REFERENCE = PROJECT_ROOT / "paper" / "gen_supplementary.py"
+PROJECT_ROOT = SCRIPT_PATH.parents[1]
+# The original paper tree is external. Its recorded provenance is descriptive.
+REFERENCE = SCRIPT_PATH.with_name("afs_path_manifest.json")
 
-CSV_PATH = OUTPUT_DIR / "afs_path_aggregate.csv"
-JSON_PATH = OUTPUT_DIR / "afs_path_aggregate.json"
-MANIFEST_PATH = OUTPUT_DIR / "afs_path_manifest.json"
-PDF_PATH = FIGURE_DIR / "fig_afs_traffic.pdf"
-PNG_PATH = FIGURE_DIR / "fig_afs_traffic.png"
 
+def set_outputs(directory: Path) -> None:
+    global OUTPUT_DIR, FIGURE_DIR, CSV_PATH, JSON_PATH, MANIFEST_PATH, PDF_PATH, PNG_PATH
+    OUTPUT_DIR = directory.resolve()
+    FIGURE_DIR = OUTPUT_DIR / "figures"
+    CSV_PATH = OUTPUT_DIR / "afs_path_aggregate.csv"
+    JSON_PATH = OUTPUT_DIR / "afs_path_aggregate.json"
+    MANIFEST_PATH = OUTPUT_DIR / "afs_path_manifest.json"
+    PDF_PATH = FIGURE_DIR / "fig_afs_traffic.pdf"
+    PNG_PATH = FIGURE_DIR / "fig_afs_traffic.png"
+
+
+set_outputs(PROJECT_ROOT / "generated" / "payload")
 SEED = 42
 DEPTHS = (2, 3, 4, 5, 6, 8, 10)
 PATHS_PER_DEPTH = 10_000
@@ -364,9 +371,9 @@ def write_manifest(
         },
         "lineage": {
             "design_reference": {
-                "path": DESIGN_REFERENCE.relative_to(PROJECT_ROOT).as_posix(),
-                "sha256": sha256_file(DESIGN_REFERENCE),
-                "function": "fig_afs_comparison",
+                "status": "historical citation only, external source not checked",
+                "recorded": (json.loads(REFERENCE.read_text(encoding="utf8"))["lineage"]["design_reference"]
+                             if REFERENCE.is_file() else None),
             },
             "generator": {
                 "path": SCRIPT_PATH.relative_to(PROJECT_ROOT).as_posix(),
@@ -381,7 +388,7 @@ def write_manifest(
         },
         "raw_sample_digests": raw_digests,
         "artifacts": {
-            path.relative_to(PROJECT_ROOT).as_posix(): {
+            path.relative_to(OUTPUT_DIR).as_posix(): {
                 "bytes": path.stat().st_size,
                 "sha256": sha256_file(path),
             }
@@ -397,6 +404,12 @@ def write_manifest(
 def main() -> None:
     """Generate the aggregate artifacts and publication figure."""
 
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=OUTPUT_DIR)
+    set_outputs(parser.parse_args().out)
+    if OUTPUT_DIR.exists():
+        parser.error("Choose a fresh output directory with --out")
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=False)
     rows, raw_digests = run_experiment()
     verify_reference_point(rows)
     write_aggregate_csv(rows)

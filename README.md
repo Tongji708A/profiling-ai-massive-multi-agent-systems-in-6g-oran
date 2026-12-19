@@ -1,45 +1,47 @@
-# R260401 Profiling AI — Experiment Artifact
+# Agent Functional Splits (AFS)
 
-Reproducibility package for the manuscript **Profiling AI for Massive Multi-Agent Sessions** (R260401).
+An edge agent can ask a server to repeat a decision or act on a decision it already has. AFS lets you choose where the device hands a task to the edge and where its history lives. With the same input and decision rule, you can see how that choice changes the number of remote calls and the amount of data they carry.
 
-This repository packs the experiment code, configuration, run records, and result summaries used in the paper: serving calibration and resident-prefix / KV measurements (vLLM), discrete-event gate and admission controls (SimPy), radio studies (MATLAB / ns-3), protocol and O-RAN interface runs, and measured radio-bound replay (Ollama).
+This repository accompanies *Profiling AI Massive Multi-Agent Systems in 6G O-RAN: Agent Functional Splits*. Start with the [runnable Python interface](software/README.md). The [experiment archive](#reproduce-the-payload-and-gpu-comparisons) provides the original inputs for the payload model and GPU comparisons.
 
-It is **not** the LaTeX manuscript tree. Paper sources remain in the authors’ working-paper workspace.
+## Try a split
 
-## Layout
+From the repository root, use Python 3.10+ and a local terminal. No installation is needed.
 
-| Path | Content |
-|---|---|
-| `vllm_4gpu_20261001/` | Four-GPU vLLM 0.30.0 resident-prefix / replay campaign (scripts, summaries, provenance) |
-| `vllm_4gpu_20261003/`, `vllm_brjd_20261003/` | Follow-on vLLM calibration / BRJD measurements |
-| `discrete_event_sim/` | SimPy multi-resource discrete-event controller used for gate / admission sweeps |
-| `tier_b_simpy/` | Discrete-event experiment workspace and outputs |
-| `tier_c_oran/` | O-RAN closed-loop protocol runs and logs |
-| `matlab_nr_validation/` | MATLAB NR system- and link-level checks |
-| `ns3_ul_validation/`, `ns3-oran/` | ns-3 uplink / O-RAN validation |
-| `ollama_measure/` | Measured radio-bound replay with a live model server |
-| `cross_backend_validation/`, `testbed_hil/`, `afs_path_validation/` | Cross-backend and testbed studies |
-| `analysis_anchors/` | JSON summaries cited by the manuscript controls |
-| `flexric/`, `integration/`, `open5gs/` | Integration placeholders |
+~~~sh
+python software/check.py
+python software/run.py demo
+python software/run.py replay --adapter software/examples/custom.py --trace software/examples/workorder.json
+~~~
 
-## Quick start (vLLM KV campaign)
+A high sensor reading prompts a second sample. If the second value is also high, the device orders an inspection. The demo runs this feedback loop from raw observation transfer (A) through fully local execution (E). The actions stay the same. Only the placement and messages change.
 
-See `vllm_4gpu_20261001/PLAN.md` and `vllm_4gpu_20261001/DATA_PROVENANCE.md`.
+The replay command also runs an ordinary remote procedure call (RPC) service that keeps history. Compare the call counts and request and reply bytes in the JSON. With a long shared prefix both the cached RPC and AFS-C avoid repeated uploads. With short inputs AFS-C can cost more than sending the full prompt. See the [placement guide](software/PLACEMENT.md) for the crossover, an explanation of the version checks and instructions for using your own task.
 
-- Hardware used for the main table: 4×RTX 5090 server, vLLM 0.30.0.
-- Summaries used in the paper: `vllm_4gpu_20261001/results_4gpu/summary/` (or the mirrored summary under the warehouse backup tree).
-- Re-aggregation: `python summarize.py <results_root>` (requires numpy / scipy).
+## Reproduce the payload and GPU comparisons
 
-Raw per-cell JSON for the 2026-10-01 campaign is kept as `raw_cells.tar.gz` inside the vLLM package where present; models weights are **not** included (download Qwen checkpoints separately).
+From this repository's root, use Python 3.10+ with NumPy, SciPy and Matplotlib. The tested versions for these checks are in [requirements-review.txt](requirements-review.txt). In a fresh virtual environment, install them if necessary with `python -m pip install -r requirements-review.txt`. Use Python without optimization.
 
-## Discrete-event controls
+1. **Check uplink bytes.** Run `python afs_path_validation/generate_afs_path_result.py`. For a synthetic chain of eight calls, retaining history cuts mean uplink payload from 49.9 to 2.7 KiB because subsequent requests send only updates. The CSV, figure and manifest in `generated/payload/` describe application payload. Radio delay and protocol overhead are outside the model.
+2. **Rebuild the GPU summaries.** Run `python review/rebuild_vllm.py`. The script pairs measurements with and without a resident prefix and writes the reconstructed summaries to `generated/vllm/`. The same 900-token prefix saves more wall time at four streams than at one in the reported eight-stage comparisons. The [reproduction guide](review/README.md) shows exactly which rows to select. This command reads stored measurements and requires no GPU.
 
-`discrete_event_sim/` contains the controller used for the all-integer population sweeps and branch controls. Dependencies: see `requirements.txt` in that folder. Large paired-seed JSON anchors are under `analysis_anchors/`.
+Each check requires a fresh output folder. To run again, pass `--out PATH` with a new folder. Existing measured records are never a destination for either command.
 
-## License / citation
+The two comparisons answer different questions. Retaining text can save uplink bytes even if the model must process the prefix again. Reusing compatible GPU state can also save prefill time. The two-user and interactive-task records are supplied separately for review. The examples above use local processes and do not reproduce testbed latency.
 
-Experiment scripts and generated numerical artifacts are released to support verification of the manuscript results. Please cite the paper when using this material. Third-party stacks (vLLM, srsRAN, FlexRIC, MATLAB, ns-3, …) remain under their own licenses.
+## Where to look
 
-## Provenance
+| Question | Entry | Interpretation |
+| --- | --- | --- |
+| What do we send after the first call? | [Path model](afs_path_validation/generate_afs_path_result.py) | Synthetic full history versus incremental payload. |
+| What is the GPU cost? | [Reference summaries](vllm_4gpu_20261001/exp/r260401/results/summary/) · [aggregator](vllm_4gpu_20261001/exp/r260401/summarize.py) | Paired inference campaigns. Use the wrapper above to avoid writing over these summaries. |
+| How does contention affect admission? | [Simulation](discrete_event_sim/oran_mmas_sim.py) · [branch studies](tier_b_simpy/) | AFS-C persistence is a modeled demand choice. |
+| How are the wireless assumptions checked? | [MATLAB](matlab_nr_validation/) · [ns-3](ns3_ul_validation/) · [cross-backend notes](cross_backend_validation/) | These experiments use distinct link models and toolchains. |
+| Is there a working radio control path? | [Closed-loop protocol card](tier_c_oran/closed_loop/CLOSED_LOOP_CARD.md) | Controller messages with an emulated compute service. The measurements have limited scope. |
+| Which records come from other systems? | [Ollama](ollama_measure/) · [hardware-in-the-loop](testbed_hil/) · [anchors](analysis_anchors/) | Do not pool unlike configurations. |
 
-Internal NAS git history: `r260401-profilingai-trans-exp` (initial import 2026-08-25). This GitHub export adds the 2026-10 vLLM campaigns and paper analysis anchors, and omits bulk workstation dump mirrors.
+Additional campaign folders are `vllm_4gpu_20261003/` and `vllm_brjd_20261003/`. Some site-specific notes capture the original acquisition environment. Use them to interpret the records. Integration directories containing only placeholders are not installable components.
+
+## Citation and reuse
+
+When reporting results, cite the software revision, experiment folder and command used. Original source code in [software/](software/) is available under the [Apache License, Version 2.0](software/LICENSE). This grant covers the code in that directory. Historical datasets, experiment logs, manuscript materials and third-party components retain their existing terms.

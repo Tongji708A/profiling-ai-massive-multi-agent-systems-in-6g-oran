@@ -1,0 +1,58 @@
+{
+  "note": "Illustrative CPU, memory and link assumptions. Bytes are from the four-turn reference demo.",
+  "profiles": [
+    {
+      "cut": "A",
+      "local_ms": 0.8,
+      "edge_ms": 47,
+      "device_mib": 4,
+      "exchanges": 4,
+      "up_bytes": 11102,
+      "down_bytes": 83
+    },
+    {
+      "cut": "B",
+      "local_ms": 1.8,
+      "edge_ms": 36,
+      "device_mib": 9,
+      "exchanges": 4,
+      "up_bytes": 632,
+      "down_bytes": 83
+    },
+    {
+      "cut": "C",
+      "local_ms": 3,
+      "edge_ms": 14,
+      "device_mib": 16,
+      "exchanges": 6,
+      "up_bytes": 883,
+      "down_bytes": 365
+    },
+    {
+      "cut": "D",
+      "local_ms": 12,
+      "edge_ms": 12,
+      "device_mib": 48,
+      "exchanges": 4,
+      "up_bytes": 248,
+      "down_bytes": 83
+    },
+    {
+      "cut": "E",
+      "local_ms": 42,
+      "edge_ms": 0,
+      "device_mib": 128,
+      "exchanges": 0,
+      "up_bytes": 0,
+      "down_bytes": 0
+    }
+  ],
+  "constraints": {
+    "uplink_mbps": 0.5,
+    "downlink_mbps": 10,
+    "rtt_ms": 5,
+    "device_mib": 64,
+    "deadline_ms": 150,
+    "edge_available": true
+  }
+}
