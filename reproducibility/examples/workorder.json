@@ -1,0 +1,17 @@
+{
+  "prefix": "pump",
+  "observations": [
+    "A=normal",
+    "A=high",
+    "A=high",
+    "A=normal",
+    "A=high"
+  ],
+  "expected": [
+    "pump monitor",
+    "pump monitor",
+    "pump inspect",
+    "pump monitor",
+    "pump monitor"
+  ]
+}

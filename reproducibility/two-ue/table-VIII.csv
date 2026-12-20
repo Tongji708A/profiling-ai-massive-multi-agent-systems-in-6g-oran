@@ -1,0 +1,4 @@
+requests_per_burst,start,offered_per_policy,timely_correct_pf,timely_correct_queue,timely_correct_protect,bg_p95_ms_pf,bg_p95_ms_queue,bg_p95_ms_protect
+3,initial,27,25,25,25,51.4,366.8,128.5
+7,initial,63,53,59,59,48.1,382.5,132.7
+7,warmed,63,59,59,59,46.1,372.1,138.1

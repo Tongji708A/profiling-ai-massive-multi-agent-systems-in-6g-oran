@@ -1,0 +1,10 @@
+run,requests_per_burst,start,policy,offered,by_two_seconds,correct_without_deadline,timely_correct,bg_sent,bg_received,bg_delivery_pct,bg_goodput_mbps,bg_median_window_p95_ms,paired_blocks,bg_limits_met,joint_gain_blocks
+main,3,initial,pf,27,27,25,25,10080,9095,90.23,3.465,51.4,3,,
+main,3,initial,queue,27,27,25,25,10080,10080,100.00,3.840,366.8,3,1,0
+main,3,initial,protect,27,27,25,25,10080,10080,100.00,3.840,128.5,3,1,0
+stress,7,initial,pf,63,56,59,53,10080,8905,88.34,3.392,48.1,3,,
+stress,7,initial,queue,63,63,59,59,10080,10080,100.00,3.840,382.5,3,1,1
+stress,7,initial,protect,63,63,59,59,10080,10080,100.00,3.840,132.7,3,1,1
+warm,7,warmed,pf,63,63,59,59,10080,10080,100.00,3.840,46.1,3,,
+warm,7,warmed,queue,63,63,59,59,10080,10080,100.00,3.840,372.1,3,0,0
+warm,7,warmed,protect,63,63,59,59,10080,10080,100.00,3.840,138.1,3,0,0

@@ -1,3 +1,4 @@
 # Preserve experiment artifacts and scripts byte-for-byte.
 # Line-ending conversion is disabled for reproducible hashes across machines.
 * -text
+reproducibility/** -text

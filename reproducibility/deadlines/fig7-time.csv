@@ -1,0 +1,3 @@
+policy,mean_ms,inference_including_reload_ms,inference_share_pct,max_ms
+PF with replay,5152.65,4099.35,79.56,5674.84
+Combined configuration,4987.98,4024.3,80.68,6070.94

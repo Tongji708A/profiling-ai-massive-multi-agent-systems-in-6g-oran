@@ -1,0 +1,14 @@
+study,policy,offered,on_time,timely_correct,late_correct,extraction_errors
+multiuser/warm,PF,63,63,59,0,4
+multiuser/warm,Queue,63,63,59,0,4
+multiuser/warm,Guard,63,63,59,0,4
+flight/plan,Packed,216,201,185,15,16
+flight/plan,Delegated,216,216,200,0,16
+flight/plan,Compact,216,216,200,0,16
+flight/plan,Timer-batched,216,216,200,0,16
+flight/plan,Adaptive-batched,216,216,200,0,16
+flight/planhot,Packed,216,106,96,100,20
+flight/planhot,Delegated,216,216,196,0,20
+flight/planhot,Compact,216,216,196,0,20
+flight/planhot,Timer-batched,216,216,196,0,20
+flight/planhot,Adaptive-batched,216,216,196,0,20

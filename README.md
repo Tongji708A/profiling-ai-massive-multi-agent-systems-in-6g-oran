@@ -27,7 +27,17 @@ From this repository's root, use Python 3.10+ with NumPy, SciPy and Matplotlib. 
 
 Each check requires a fresh output folder. To run again, pass `--out PATH` with a new folder. Existing measured records are never a destination for either command.
 
-The two comparisons answer different questions. Retaining text can save uplink bytes even if the model must process the prefix again. Reusing compatible GPU state can also save prefill time. The two-user and interactive-task records are supplied separately for review. The examples above use local processes and do not reproduce testbed latency.
+The two comparisons answer different questions. Retaining text can save uplink bytes even if the model must process the prefix again. Reusing compatible GPU state can also save prefill time. The paired deadline audits, two-user scheduler records, delegation comparisons, interactive route-repair traces and figure reconstruction scripts are in [`reproducibility/`](reproducibility/README.md) (`python reproducibility/review.py`). The examples above use local processes and do not reproduce testbed latency.
+
+## Reconstruct the paper tables and paired checks
+
+From the repository root, run the offline reproducibility verifier with Python 3.10+ (standard library only):
+
+~~~sh
+python reproducibility/review.py
+~~~
+
+This command verifies source and archive SHA-256 digests, runs the five-split placement unit tests, reconstructs all 39 paired comparison CSVs across the CUDA, simulation, two-UE O-RAN scheduler, subgraph delegation and dynamic route-repair studies, and checks the numerical assertions in [`reproducibility/claims.py`](reproducibility/claims.py) and [`reproducibility/deadline_evidence.py`](reproducibility/deadline_evidence.py). See [`reproducibility/REPRODUCE.md`](reproducibility/REPRODUCE.md) for individual table and figure commands.
 
 ## Where to look
 
