@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use the Agent Functional Splits (AFS) software or evaluation archive, please cite as below."
+title: "Profiling AI Massive Multi-Agent Systems in 6G O-RAN: Agent Functional Splits"
+type: software
+authors:
+  - family-names: Xu
+    given-names: Hao
+    orcid: "https://orcid.org/0000-0001-7237-7905"
+    affiliation: "Tongji University"
+  - name: "Tongji708A Research Group"
+license: Apache-2.0
+repository-code: "https://github.com/Tongji708A/profiling-ai-massive-multi-agent-systems-in-6g-oran"
+keywords:
+  - 6G
+  - O-RAN
+  - multi-agent systems
+  - Agent Functional Splits
+  - edge AI

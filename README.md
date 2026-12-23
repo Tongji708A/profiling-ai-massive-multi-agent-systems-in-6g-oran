@@ -1,5 +1,8 @@
 # Agent Functional Splits (AFS)
 
+[![AFS Software CI](https://github.com/Tongji708A/profiling-ai-massive-multi-agent-systems-in-6g-oran/actions/workflows/afs_ci.yml/badge.svg?branch=main)](https://github.com/Tongji708A/profiling-ai-massive-multi-agent-systems-in-6g-oran/actions/workflows/afs_ci.yml)
+[![Software License](https://img.shields.io/badge/Software%20License-Apache--2.0-blue.svg)](software/LICENSE)
+
 An edge agent can ask a server to repeat a decision or act on a decision it already has. AFS lets you choose where the device hands a task to the edge and where its history lives. With the same input and decision rule, you can see how that choice changes the number of remote calls and the amount of data they carry.
 
 This repository accompanies *Profiling AI Massive Multi-Agent Systems in 6G O-RAN: Agent Functional Splits*. Start with the [runnable Python interface](software/README.md). The [experiment archive](#reproduce-the-payload-and-gpu-comparisons) provides the original inputs for the payload model and GPU comparisons.

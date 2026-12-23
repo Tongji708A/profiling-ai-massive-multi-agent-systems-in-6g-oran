@@ -1,0 +1,22 @@
+name: AFS Software CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run AFS verification, demo, and trace replay
+        run: |
+          python software/check.py
+          python software/run.py demo
+          python software/run.py replay --adapter software/examples/custom.py --trace software/examples/workorder.json
